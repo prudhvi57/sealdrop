@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% block body %}
+<h1>Administration</h1>
+<div class="card tiles">
+<div><b>{{ stats.users }}</b><span class="muted small">users</span></div><div><b>{{ stats.active }}</b><span class="muted small">active shares</span></div>
+<div><b>{{ stats.shares }}</b><span class="muted small">shares ever</span></div><div><b>{{ stats.files }}</b><span class="muted small">files stored</span></div>
+<div><b>{{ human_size(stats.bytes) }}</b><span class="muted small">storage</span></div><div><b class="{{ 'bad' if stats.mail_errors else '' }}">{{ stats.mail_errors }}</b><span class="muted small"><a href="{{ url_for('admin.outbox') }}">mail errors</a></span></div>
+</div>
+<div class="card"><a href="{{ url_for('admin.audit_log') }}">Audit log</a> · <a href="{{ url_for('admin.outbox') }}">Outgoing email</a>
+<form class="inline" method="post" action="{{ url_for('admin.purge') }}" style="margin-left:12px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="ghost">Delete files of expired shares now</button></form></div>
+<div class="card"><h2>Users</h2><div class="wrap"><table><thead><tr><th>Email</th><th>Name</th><th>Joined</th><th>Shares</th><th>Status</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr><td>{{ u.email }}{% if u.google_sub %} <span class="pill">Google</span>{% endif %}</td><td>{{ u.name }}</td><td class="small">{{ u.created_at[:10] }}</td><td>{{ u.nshares }}</td>
+<td>{% if u.disabled %}<span class="pill bad">disabled</span>{% elif not u.verified %}<span class="pill warn">unverified</span>{% else %}<span class="pill ok">active</span>{% endif %}{% if u.is_admin %} <span class="pill">admin</span>{% endif %}</td>
+<td><form class="inline" method="post" action="{{ url_for('admin.user_update', uid=u.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{% if u.disabled %}<button name="action" value="enable" class="ghost">Enable</button>{% else %}<button name="action" value="disable" class="danger">Disable</button>{% endif %}
+{% if u.is_admin %}<button name="action" value="demote" class="ghost">Remove admin</button>{% else %}<button name="action" value="promote" class="ghost">Make admin</button>{% endif %}</form></td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

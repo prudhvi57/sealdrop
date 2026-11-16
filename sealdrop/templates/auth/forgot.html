@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Reset password{% endblock %}
+{% block body %}<div class="card auth"><h1>Reset your password</h1><form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><label>Email</label><input type="email" name="email" required><p><button style="width:100%">Email me a code</button></p></form></div>{% endblock %}

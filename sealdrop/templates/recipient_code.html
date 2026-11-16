@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Confirm your email{% endblock %}
+{% block body %}<div class="card auth"><h1>Confirm it's you</h1>
+<p class="muted">These files were shared with <b>{{ email }}</b>. We'll email a one time code to that address.</p>
+<form method="post" action="{{ url_for('views.send_access_code', token=token) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="{{ 'ghost' if sent else '' }}" style="width:100%">{{ "Send a new code" if sent else "Email me a code" }}</button></form>
+{% if sent %}<form method="post" action="{{ url_for('views.verify_access_code', token=token) }}" style="margin-top:12px"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><label>Code</label><input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required><p><button style="width:100%">Open files</button></p></form>{% endif %}
+</div>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Audit log{% endblock %}
+{% block body %}<div class="card"><h1>Audit log</h1><form method="get"><input type="text" name="q" value="{{ q }}" placeholder="Search actor, action or detail"></form>
+<div class="wrap"><table><thead><tr><th>When (UTC)</th><th>Actor</th><th>Action</th><th>Share</th><th>Detail</th><th>IP</th></tr></thead><tbody>
+{% for e in rows %}<tr><td class="small">{{ e.ts }}</td><td class="small">{{ e.actor }}</td><td class="small">{{ e.action }}</td><td>{{ e.share_id or "" }}</td><td class="small">{{ e.detail }}</td><td class="small">{{ e.ip or "" }}</td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

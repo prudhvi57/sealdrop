@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}{{ s.subject or "Share" }}{% endblock %}
+{% block body %}
+<div class="card"><h1>{{ s.subject or "(no subject)" }} {% if s.revoked %}<span class="pill bad">revoked</span>{% elif not open %}<span class="pill warn">expired</span>{% else %}<span class="pill ok">active</span>{% endif %}</h1>
+<p class="muted small">{{ "File request" if s.kind == 'request' else "Sent" }} {{ s.created_at }} · expires {{ s.expires_at }}{% if s.max_downloads %} · limit {{ s.max_downloads }} downloads per recipient{% endif %}{% if s.require_code %} · email code required{% endif %}{% if s.pgp_encrypted %} · PGP{% endif %}</p>
+{% if s.message %}<p style="white-space:pre-wrap">{{ s.message }}</p>{% endif %}
+{% if open %}<form class="inline" method="post" action="{{ url_for('views.revoke', share_id=s.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="danger">Revoke now</button></form>{% endif %}
+<form class="inline" method="post" action="{{ url_for('views.extend', share_id=s.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="days" value="7"><button class="ghost">Extend 7 days</button></form>
+</div>
+<div class="card"><h2>Recipients</h2><div class="wrap"><table><thead><tr><th>Email</th><th>First opened</th><th>Last seen</th><th>Downloads</th></tr></thead><tbody>
+{% for r in recips %}<tr><td>{{ r.email }}</td><td class="small">{{ r.first_seen or "not yet" }}</td><td class="small">{{ r.last_seen or "" }}</td><td>{{ r.downloads }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="card"><h2>Files</h2>{% if files %}<div class="wrap"><table><thead><tr><th>Name</th><th>From</th><th>Size</th><th>SHA-256</th><th></th></tr></thead><tbody>
+{% for f in files %}<tr><td>{{ f.name }}{% if f.pgp_encrypted %} <span class="pill ok">PGP</span>{% endif %}</td><td class="small">{{ f.uploaded_by }}</td><td>{{ human_size(f.size) }}</td><td class="mono">{{ f.sha256 }}</td>
+<td><a href="{{ url_for('views.owner_download', share_id=s.id, file_id=f.id) }}">Download</a>
+{% if f.pgp_encrypted and own_keys %}<details><summary>Decrypt</summary><form method="post" action="{{ url_for('views.owner_decrypt', share_id=s.id, file_id=f.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><select name="key_id">{% for k in own_keys %}<option value="{{ k.id }}">{{ k.label }}</option>{% endfor %}</select><input type="password" name="passphrase" placeholder="Passphrase" required><button class="ghost">Decrypt and download</button></form></details>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">No files yet.</p>{% endif %}</div>
+<div class="card"><h2>Activity</h2><div class="wrap"><table><thead><tr><th>When (UTC)</th><th>Who</th><th>What</th><th>Detail</th></tr></thead><tbody>
+{% for e in events %}<tr><td class="small">{{ e.ts }}</td><td class="small">{{ e.actor }}</td><td class="small">{{ e.action }}</td><td class="small">{{ e.detail }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

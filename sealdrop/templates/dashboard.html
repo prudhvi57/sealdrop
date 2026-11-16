@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block body %}
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+  <a class="btn" href="{{ url_for('views.send') }}">Send files</a>
+  <a class="btn ghost" href="{{ url_for('views.send', kind='request') }}">Request files from someone</a>
+</div>
+<div class="card"><h2>Received</h2>
+{% if received %}<div class="wrap"><table><thead><tr><th>From</th><th>Subject</th><th>Files</th><th>Expires</th></tr></thead><tbody>
+{% for s in received %}<tr><td>{{ s.sender_name or s.sender_email }}<div class="muted small">{{ s.sender_email }}</div></td>
+<td><a href="{{ url_for('views.recipient', rid=s.rid) }}">{{ s.subject or ("Upload request" if s.kind == 'request' else "(no subject)") }}</a>{% if s.pgp_encrypted %} <span class="pill ok">PGP</span>{% endif %}</td>
+<td>{{ s.nfiles }}</td><td class="small">{{ s.expires_at[:10] }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">Nothing shared with {{ me.email }} right now.</p>{% endif %}</div>
+<div class="card"><h2>Sent and requested</h2>
+{% if sent %}<div class="wrap"><table><thead><tr><th>Subject</th><th>To</th><th>Files</th><th>Downloads</th><th>Status</th></tr></thead><tbody>
+{% for s in sent %}<tr><td><a href="{{ url_for('views.share_detail', share_id=s.id) }}">{{ s.subject or "(no subject)" }}</a> <span class="muted small">{{ "request" if s.kind == 'request' else "" }}</span>{% if s.pgp_encrypted %} <span class="pill ok">PGP</span>{% endif %}</td>
+<td class="small">{{ s.who }}</td><td>{{ s.nfiles }}</td><td>{{ s.downloads }}</td>
+<td>{% if s.revoked %}<span class="pill bad">revoked</span>{% elif s.expires_at < now %}<span class="pill warn">expired</span>{% else %}<span class="pill ok">active until {{ s.expires_at[:10] }}</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">You haven't shared anything yet.</p>{% endif %}</div>
+{% endblock %}

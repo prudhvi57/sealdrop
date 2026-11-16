@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Sign in{% endblock %}
+{% block body %}<div class="card auth"><h1>Sign in</h1>
+{% if google_enabled %}<a class="btn ghost" style="width:100%;text-align:center" href="{{ url_for('auth.google_login') }}">Continue with Google</a><div class="or">or</div>{% endif %}
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Email</label><input type="email" name="email" required autocomplete="email">
+<label>Password</label><input type="password" name="password" required autocomplete="current-password">
+<p><button style="width:100%">Sign in</button></p></form>
+<p class="small"><a href="{{ url_for('auth.forgot') }}">Forgot password?</a> · <a href="{{ url_for('auth.signup') }}">Create account</a></p></div>{% endblock %}

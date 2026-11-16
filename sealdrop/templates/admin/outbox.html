@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Outgoing email{% endblock %}
+{% block body %}<div class="card"><h1>Outgoing email</h1><p class="muted small">Message bodies are not shown here because they contain access links.</p>
+<div class="wrap"><table><thead><tr><th>When</th><th>To</th><th>Subject</th><th>Status</th></tr></thead><tbody>
+{% for m in rows %}<tr><td class="small">{{ m.ts }}</td><td>{{ m.to_addr }}</td><td>{{ m.subject }}</td><td>{% if m.sent %}<span class="pill ok">sent</span>{% elif m.error %}<span class="pill bad" title="{{ m.error }}">failed</span>{% else %}<span class="pill warn">not sent (SMTP off)</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

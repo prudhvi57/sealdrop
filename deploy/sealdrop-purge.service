@@ -1,0 +1,9 @@
+[Unit]
+Description=SealDrop: delete files of expired shares
+
+[Service]
+Type=oneshot
+User=sealdrop
+EnvironmentFile=/etc/sealdrop/sealdrop.env
+WorkingDirectory=/var/lib/sealdrop
+ExecStart=/opt/sealdrop/venv/bin/flask --app sealdrop purge

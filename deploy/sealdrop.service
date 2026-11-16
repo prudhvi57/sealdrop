@@ -1,0 +1,19 @@
+# systemd unit for running SealDrop without Docker (see docs/INSTALL_GUIDE.md, option B)
+[Unit]
+Description=SealDrop secure file exchange
+After=network.target
+
+[Service]
+User=sealdrop
+Group=sealdrop
+EnvironmentFile=/etc/sealdrop/sealdrop.env
+WorkingDirectory=/var/lib/sealdrop
+ExecStart=/opt/sealdrop/venv/bin/gunicorn --bind 127.0.0.1:8000 --workers 2 --threads 4 --timeout 600 sealdrop.wsgi:app
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/sealdrop /tmp
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

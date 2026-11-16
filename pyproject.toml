@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sealdrop"
+version = "0.1.0"
+description = "Self hosted secure file exchange with ad hoc sharing to any email and built in PGP"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [{name = "Prudhvi Raj Katragadda"}]
+keywords = ["file transfer", "secure file sharing", "MFT", "ad hoc transfer", "PGP", "OpenPGP", "HTTPS"]
+dependencies = [
+  "flask>=3.0",
+  "cryptography>=42",
+  "python-gnupg>=0.5.2",
+  "authlib>=1.3",
+  "requests>=2.31",
+  "gunicorn>=22",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/prudhvi57/sealdrop"
+
+[tool.setuptools.packages.find]
+include = ["sealdrop*"]
+
+[tool.setuptools.package-data]
+sealdrop = ["schema.sql", "templates/*.html", "templates/*/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}{{ "Request files" if kind == 'request' else "Send files" }}{% endblock %}
+{% block body %}
+<div class="card" style="max-width:760px">
+<h1>{{ "Request files" if kind == 'request' else "Send files" }}</h1>
+<p class="muted">{{ "Partners get a private upload link. Files they upload arrive here and you get an email." if kind == 'request' else "Recipients get an email with a secure link. They don't need an account." }}</p>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="{{ kind }}">
+<label>Recipients (email addresses, separated by commas)</label>
+<input type="text" name="recipients" value="{{ form.get('recipients', '') }}" placeholder="partner@example.com, ops@example.org" required>
+<label>Subject</label><input type="text" name="subject" value="{{ form.get('subject', '') }}" maxlength="200">
+<label>Message</label><textarea name="message" maxlength="5000">{{ form.get('message', '') }}</textarea>
+{% if kind == 'send' %}<label>Files</label><input type="file" name="files" multiple required>{% endif %}
+<div class="row">
+  <div><label>Link expires after (days)</label><input type="number" name="expires_days" min="1" max="30" value="{{ form.get('expires_days', 7) }}"></div>
+  {% if kind == 'send' %}<div><label>Download limit per recipient (blank = no limit)</label><input type="number" name="max_downloads" min="1" value="{{ form.get('max_downloads', '') }}"></div>{% endif %}
+</div>
+<label class="check"><input type="checkbox" name="require_code" checked> Recipients must enter a one time code sent to their email</label>
+{% if kind == 'send' %}
+<label class="check"><input type="checkbox" name="allow_reply"> Let recipients upload files back to me</label>
+<label class="check"><input type="checkbox" name="notify_download" checked> Email me when each recipient first downloads</label>
+{% endif %}
+<details {% if form.get('pgp') %}open{% endif %} style="margin-top:12px"><summary>PGP encryption</summary>
+  <label class="check"><input type="checkbox" name="pgp" {% if form.get('pgp') %}checked{% endif %}>
+  {% if kind == 'send' %}Encrypt the files to each recipient's PGP public key{% else %}Encrypt files partners upload to my PGP key as they arrive{% endif %}</label>
+  {% if kind == 'send' %}<p class="muted small">Every recipient needs a public key on your <a href="{{ url_for('views.keys') }}">PGP keys</a> page. Pick one of your keys below to also encrypt a copy you can open, and enter its passphrase to sign the files.</p>{% endif %}
+  {% if own_keys %}<label>{{ "Your key" }}</label><select name="own_key_id"><option value="">{{ "None" if kind == 'send' else "Choose a key" }}</option>{% for k in own_keys %}<option value="{{ k.id }}">{{ k.label }} · {{ k.fingerprint[-16:] }}</option>{% endfor %}</select>
+  {% if kind == 'send' %}<label>Passphrase to sign (optional)</label><input type="password" name="sign_passphrase" autocomplete="off">{% endif %}
+  {% else %}<p class="muted small">You don't have a key yet. <a href="{{ url_for('views.keys') }}">Create one</a>.</p>{% endif %}
+</details>
+<p style="margin-top:16px"><button>{{ "Send request" if kind == 'request' else "Send" }}</button></p>
+</form></div>
+{% endblock %}

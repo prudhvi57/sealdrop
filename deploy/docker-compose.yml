@@ -1,0 +1,36 @@
+# SealDrop with automatic HTTPS (Caddy gets a free Let's Encrypt certificate).
+# 1. Point a DNS name (for example files.example.com) at this server.
+# 2. cp .env.example .env and fill it in.
+# 3. docker compose up -d
+services:
+  sealdrop:
+    build: ..
+    image: sealdrop:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SEALDROP_BASE_URL: https://${SEALDROP_DOMAIN}
+    volumes:
+      - sealdrop-data:/data
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SEALDROP_DOMAIN: ${SEALDROP_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - sealdrop
+
+volumes:
+  sealdrop-data:
+  caddy-data:
+  caddy-config:

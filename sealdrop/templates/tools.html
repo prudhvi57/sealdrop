@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}PGP tools{% endblock %}
+{% block body %}
+<h1>PGP tools</h1><p class="muted">Encrypt or decrypt any file in the browser portal, without installing GnuPG on your computer.</p>
+<div class="row">
+<div class="card"><h2>Encrypt a file</h2>
+{% if contacts or own %}<form method="post" enctype="multipart/form-data" action="{{ url_for('views.tool_encrypt') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>File</label><input type="file" name="file" required>
+<label>Encrypt to</label>{% for k in contacts %}<label class="check"><input type="checkbox" name="key_ids" value="{{ k.id }}"> {{ k.email }} · {{ k.fingerprint[-16:] }}</label>{% endfor %}
+{% for k in own %}<label class="check"><input type="checkbox" name="key_ids" value="{{ k.id }}"> Me: {{ k.label }} · {{ k.fingerprint[-16:] }}</label>{% endfor %}
+<label class="check"><input type="checkbox" name="armor"> ASCII armored output (.asc)</label>
+<p><button>Encrypt and download</button></p></form>{% else %}<p class="muted">Add a key first on the <a href="{{ url_for('views.keys') }}">PGP keys</a> page.</p>{% endif %}</div>
+<div class="card"><h2>Decrypt a file</h2>
+{% if own %}<form method="post" enctype="multipart/form-data" action="{{ url_for('views.tool_decrypt') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Encrypted file (.pgp, .gpg, .asc)</label><input type="file" name="file" required>
+<label>Your key</label><select name="key_id">{% for k in own %}<option value="{{ k.id }}">{{ k.label }} · {{ k.fingerprint[-16:] }}</option>{% endfor %}</select>
+<label>Passphrase</label><input type="password" name="passphrase" required autocomplete="off">
+<p><button>Decrypt and download</button></p></form>
+<p class="muted small">If the file was signed by one of your partner keys, the signature is checked and recorded in the audit log.</p>{% else %}<p class="muted">Create a key pair first.</p>{% endif %}</div>
+</div>
+{% endblock %}

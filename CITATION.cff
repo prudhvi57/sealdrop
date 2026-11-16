@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "SealDrop: self hosted secure file exchange with built in PGP"
+authors:
+  - family-names: Katragadda
+    given-names: Prudhvi Raj
+version: 0.1.0
+date-released: 2026-11-16
+license: Apache-2.0
+repository-code: "https://github.com/prudhvi57/sealdrop"
+keywords: [secure file transfer, ad hoc file sharing, OpenPGP, managed file transfer, HTTPS]

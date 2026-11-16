@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}PGP keys{% endblock %}
+{% block body %}
+<h1>PGP keys</h1>
+<div class="row">
+<div class="card"><h2>Create a key pair</h2>
+<form method="post" action="{{ url_for('views.keys_generate') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Label</label><input type="text" name="label" placeholder="Work key 2026">
+<label>Name on the key</label><input type="text" name="name" value="{{ me.name }}">
+<label>Type</label><select name="algorithm"><option value="ed25519">Ed25519 / Curve25519 (modern, recommended)</option><option value="rsa4096">RSA 4096 (works with older systems)</option></select>
+<label>Expires</label><select name="expire"><option value="1y">1 year</option><option value="2y" selected>2 years</option><option value="3y">3 years</option><option value="0">Never</option></select>
+<label>Passphrase (8 characters or more)</label><input type="password" name="passphrase" required minlength="8" autocomplete="new-password">
+<label>Repeat passphrase</label><input type="password" name="passphrase2" required minlength="8" autocomplete="new-password">
+<p class="muted small">Your private key is stored encrypted and protected by this passphrase. Nobody can recover a lost passphrase.</p>
+<p><button>Create key pair</button></p></form></div>
+<div class="card"><h2>Add a partner's public key</h2>
+<form method="post" enctype="multipart/form-data" action="{{ url_for('views.keys_import') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Partner email (used to match recipients)</label><input type="email" name="email" placeholder="Taken from the key if empty">
+<label>Label</label><input type="text" name="label">
+<label>Paste the public key</label><textarea name="armored" placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----"></textarea>
+<label>Or upload a .asc / .gpg file</label><input type="file" name="keyfile" accept=".asc,.gpg,.pgp,.txt,.key">
+<p><button>Import public key</button></p></form></div>
+</div>
+<div class="card"><h2>Your keys</h2>{% if own %}<div class="wrap"><table><thead><tr><th>Label</th><th>Fingerprint</th><th>Type</th><th>Expires</th><th></th></tr></thead><tbody>
+{% for k in own %}<tr><td>{{ k.label }}</td><td class="mono">{{ k.fingerprint }}</td><td>{{ k.algorithm }}</td><td class="small">{{ k.expires or "never" }}</td>
+<td><a href="{{ url_for('views.key_export', key_id=k.id) }}">Public key</a>
+<details><summary>Backup private key</summary><form method="post" action="{{ url_for('views.key_export_private', key_id=k.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="password" name="passphrase" placeholder="Passphrase" required><button class="ghost">Download</button></form></details>
+<form method="post" action="{{ url_for('views.key_delete', key_id=k.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="danger">Delete</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">No keys yet.</p>{% endif %}</div>
+<div class="card"><h2>Partner keys</h2>{% if contacts %}<div class="wrap"><table><thead><tr><th>Email</th><th>Label</th><th>Fingerprint</th><th>Expires</th><th></th></tr></thead><tbody>
+{% for k in contacts %}<tr><td>{{ k.email }}</td><td class="small">{{ k.label }}</td><td class="mono">{{ k.fingerprint }}</td><td class="small">{{ k.expires or "never" }}</td>
+<td><a href="{{ url_for('views.key_export', key_id=k.id) }}">Export</a><form method="post" action="{{ url_for('views.key_delete', key_id=k.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="danger">Delete</button></form></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">No partner keys yet. Always confirm a fingerprint with your partner by phone or another channel before trusting a key.</p>{% endif %}</div>
+{% endblock %}

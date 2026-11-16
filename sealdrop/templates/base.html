@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ app_name }}{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230b5fff' d='M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="{{ url_for('views.index') }}"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5zm-1 13-3.5-3.5 1.4-1.4L11 12.2l4.1-4.1 1.4 1.4z"/></svg>{{ app_name }}</a>
+  <nav>
+  {% if me %}
+    <a href="{{ url_for('views.dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('views.send') }}">Send files</a>
+    <a href="{{ url_for('views.send', kind='request') }}">Request files</a>
+    <a href="{{ url_for('views.keys') }}">PGP keys</a>
+    <a href="{{ url_for('views.tools') }}">PGP tools</a>
+    {% if me.is_admin %}<a href="{{ url_for('admin.home') }}">Admin</a>{% endif %}
+  {% endif %}
+  </nav>
+  {% if me %}
+    <span class="muted small">{{ me.email }}</span>
+    <form class="inline" method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="ghost">Sign out</button></form>
+  {% else %}
+    <a href="{{ url_for('auth.login') }}">Sign in</a> <a class="btn" href="{{ url_for('auth.signup') }}">Create account</a>
+  {% endif %}
+</div></header>
+<main>
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Create account{% endblock %}
+{% block body %}<div class="card auth"><h1>Create your account</h1>
+{% if google_enabled %}<a class="btn ghost" style="width:100%;text-align:center" href="{{ url_for('auth.google_login') }}">Continue with Google</a><div class="or">or use your email</div>{% endif %}
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label>Name</label><input type="text" name="name" autocomplete="name">
+<label>Email</label><input type="email" name="email" required autocomplete="email">
+<label>Password (10 characters or more)</label><input type="password" name="password" required minlength="10" autocomplete="new-password">
+<p><button style="width:100%">Create account</button></p></form>
+<p class="small muted">We'll email you a 6 digit code to confirm the address. Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p></div>{% endblock %}

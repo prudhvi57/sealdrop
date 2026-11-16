@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}{{ share.subject or "Shared files" }}{% endblock %}
+{% block body %}
+<div class="card"><h1>{{ share.subject or ("Upload request" if share.kind == 'request' else "Shared files") }}</h1>
+<p class="muted">From {{ share.sender_name or share.sender_email }} ({{ share.sender_email }}) to {{ rec.email }} · available until {{ share.expires_at }}{% if left is not none %} · {{ left }} download(s) left{% endif %}</p>
+{% if share.message %}<p style="white-space:pre-wrap">{{ share.message }}</p>{% endif %}</div>
+{% if share.kind == 'send' %}
+<div class="card"><h2>Files</h2><div class="wrap"><table><thead><tr><th>Name</th><th>Size</th><th>SHA-256</th><th></th></tr></thead><tbody>
+{% for f in files %}<tr><td>{{ f.name }}{% if f.pgp_encrypted %} <span class="pill ok">PGP</span>{% endif %}</td><td>{{ human_size(f.size) }}</td><td class="mono">{{ f.sha256 }}</td>
+<td><a href="{{ url_for('views.recipient_download', rid=rec.id, file_id=f.id) }}">Download</a>
+{% if f.pgp_encrypted and own_keys %}<details><summary>Decrypt here</summary><form method="post" action="{{ url_for('views.recipient_decrypt', rid=rec.id, file_id=f.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><select name="key_id">{% for k in own_keys %}<option value="{{ k.id }}">{{ k.label }}</option>{% endfor %}</select><input type="password" name="passphrase" placeholder="Passphrase" required><button class="ghost">Decrypt and download</button></form></details>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if files|length > 1 %}<p><a class="btn ghost" href="{{ url_for('views.recipient_zip', rid=rec.id) }}">Download all as ZIP</a></p>{% endif %}
+<p class="muted small">Check a download with: <span class="mono">sha256sum &lt;file&gt;</span> (Linux) or <span class="mono">Get-FileHash &lt;file&gt;</span> (Windows). It should match the SHA-256 above.</p></div>
+{% endif %}
+{% if share.allow_reply %}
+<div class="card"><h2>{{ "Upload your files" if share.kind == 'request' else "Send files back" }}</h2>
+{% if share.request_key_id %}<p class="muted small">Files are PGP encrypted to {{ share.sender_email }}'s key as soon as they arrive.</p>{% endif %}
+<form method="post" enctype="multipart/form-data" action="{{ url_for('views.recipient_upload', rid=rec.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="file" name="files" multiple required> <button>Upload</button></form>
+{% if replies %}<h3>You uploaded</h3><ul>{% for f in replies %}<li>{{ f.name }} · {{ human_size(f.size) }} · <span class="mono">{{ f.sha256[:16] }}…</span></li>{% endfor %}</ul>{% endif %}
+</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="hero">
+  <h1>Send files to anyone. Safely.</h1>
+  <p class="muted" style="max-width:640px">{{ app_name }} is a self hosted file exchange. Share files with any email address over HTTPS, ask partners to upload files to you, and use PGP encryption without leaving the browser.</p>
+  <p><a class="btn" href="{{ url_for('auth.signup') }}">Create an account</a> <a class="btn ghost" href="{{ url_for('auth.login') }}">Sign in</a></p>
+</section>
+<div class="features">
+  <div class="card"><h2>Share with any email</h2><p class="muted">Recipients don't need an account. They get a secure link and a one time code by email.</p></div>
+  <div class="card"><h2>Request files</h2><p class="muted">Send a partner an upload link. Their files land in your portal and you get an email.</p></div>
+  <div class="card"><h2>PGP built in</h2><p class="muted">Generate keys, import partner keys, encrypt, sign and decrypt files right in the portal.</p></div>
+  <div class="card"><h2>Encrypted at rest</h2><p class="muted">Every file is encrypted with its own AES-256 key. Expiry, download limits, receipts and a full audit trail.</p></div>
+</div>
+{% endblock %}
