@@ -47,10 +47,14 @@ def _home():
         g.encoding = "utf-8"
         yield g
     finally:
-        try:
-            subprocess.run(["gpgconf", "--homedir", home, "--kill", "all"], capture_output=True, timeout=10)
-        except (OSError, subprocess.SubprocessError):
-            pass
+        # Stop the agent and, where gpg keeps its sockets under /run/user, remove that socket
+        # folder too. Otherwise every operation leaves an empty folder behind on the server.
+        for cmd in (["gpgconf", "--homedir", home, "--kill", "all"],
+                    ["gpgconf", "--homedir", home, "--remove-socketdir"]):
+            try:
+                subprocess.run(cmd, capture_output=True, timeout=10)
+            except (OSError, subprocess.SubprocessError):
+                pass
         shutil.rmtree(home, ignore_errors=True)
 
 
@@ -150,7 +154,7 @@ def decrypt_file(src: str, dst: str, private_armored: str, passphrase: str,
         with open(src, "rb") as fh:
             res = g.decrypt_file(fh, output=dst, passphrase=passphrase, always_trust=True)
         if not res.ok:
-            log.warning("gpg decrypt failed (%s): %s", res.status, (res.stderr or "")[-2000:])
+            log.warning("gpg decrypt failed (%s): %s", res.status, (res.stderr or "")[-1000:])
             if os.path.exists(dst):
                 os.remove(dst)
             msg = "wrong passphrase or the file was not encrypted to this key"

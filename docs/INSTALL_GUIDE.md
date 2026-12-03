@@ -114,6 +114,11 @@ You are done. Continue with section E, then F (backups: set up the daily backup 
 
 ## B. Linux server without Docker
 
+> **Use Ubuntu 24.04 LTS for this path, not 26.04.** Ubuntu 26.04 ships libgcrypt 1.12.0, which
+> cannot use some Curve25519 (Ed25519) secret keys, so decrypting in the portal fails with "Bad
+> passphrase" for those keys even when the passphrase is right ([GnuPG T8094](https://dev.gnupg.org/T8094)).
+> The Docker image (path A) uses Debian's libgcrypt and is not affected.
+
 ```bash
 sudo apt update
 sudo apt install -y python3-venv python3-pip gnupg nginx certbot python3-certbot-nginx git
@@ -289,4 +294,4 @@ Without Docker: `sudo /opt/sealdrop/venv/bin/pip install --upgrade /opt/sealdrop
 | "Form expired" message | Refresh the page and submit again. Make sure you open the site with the same address as `SEALDROP_BASE_URL`. |
 | Sign in works on http but not on your laptop test | Set `SEALDROP_SECURE_COOKIES=false` for plain http testing only. |
 | Large uploads fail | Raise `SEALDROP_MAX_UPLOAD_MB` and the `max_size` in `deploy/Caddyfile` (or `client_max_body_size` in nginx). |
-| PGP decrypt says wrong passphrase | The file may be encrypted to a different key. Check the fingerprint your partner used. |
+| PGP decrypt says wrong passphrase | The file may be encrypted to a different key. Check the fingerprint your partner used. On a non-Docker Ubuntu 26.04 server, see the note at the top of section B. |
