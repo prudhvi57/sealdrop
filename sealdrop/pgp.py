@@ -8,6 +8,7 @@ protected by the owner's passphrase. SealDrop never stores the passphrase.
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import subprocess
@@ -17,6 +18,8 @@ from dataclasses import dataclass
 from typing import Iterable, Optional
 
 import gnupg
+
+log = logging.getLogger(__name__)
 
 
 class PGPError(RuntimeError):
@@ -147,6 +150,7 @@ def decrypt_file(src: str, dst: str, private_armored: str, passphrase: str,
         with open(src, "rb") as fh:
             res = g.decrypt_file(fh, output=dst, passphrase=passphrase, always_trust=True)
         if not res.ok:
+            log.warning("gpg decrypt failed (%s): %s", res.status, (res.stderr or "")[-2000:])
             if os.path.exists(dst):
                 os.remove(dst)
             msg = "wrong passphrase or the file was not encrypted to this key"
