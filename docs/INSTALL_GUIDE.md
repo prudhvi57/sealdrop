@@ -69,6 +69,11 @@ SEALDROP_SMTP_USER=you@gmail.com
 SEALDROP_SMTP_PASSWORD=<Gmail App password, see section D>
 SEALDROP_MAIL_FROM=SealDrop <you@gmail.com>
 ```
+Other mail services use the same five lines. Common values: Google Workspace `smtp.gmail.com` 587,
+Microsoft 365 `smtp.office365.com` 587, Zoho Mail `smtp.zoho.com` 587 (`smtp.zoho.in` for India
+accounts), Amazon SES `email-smtp.<region>.amazonaws.com` 587. If your provider only offers port
+465, also set `SEALDROP_SMTP_SSL=true`.
+
 To limit sign up to your company, set `SEALDROP_SIGNUP_DOMAINS=yourcompany.com`.
 Recipients from any domain can still receive files; only account creation is limited.
 
@@ -96,7 +101,14 @@ crontab -e
 15 2 * * * cd ~/sealdrop/deploy && docker compose exec -T sealdrop flask --app sealdrop purge
 ```
 
-You are done. Continue with section E, then F (backups).
+### A9. Check it
+```bash
+docker compose ps                 # both containers "Up"
+curl -sI http://files.yourcompany.com | head -1    # 308 redirect to https
+```
+Then send yourself a test file to an outside address and open it from your phone.
+
+You are done. Continue with section E, then F (backups: set up the daily backup script now).
 
 ---
 
@@ -202,19 +214,54 @@ Everything lives in the data folder (`/data` in Docker, `/var/lib/sealdrop` with
 | `files/` | Encrypted file contents | Shared files are gone. |
 
 Back up the whole folder daily. Keep a copy of `master.key` **separately** (for example in your
-password manager or cloud secret manager), never next to the file backups. Docker example:
+password manager or cloud secret manager), never next to the file backups.
+
+### Docker: daily backup script
+`deploy/backup.sh` stops the app for a few seconds (so the database is copied cleanly), writes
+`deploy/backups/sealdrop-YYYY-MM-DD.tgz` and keeps the last 14. Run it once by hand, then schedule it:
 ```bash
-docker run --rm -v deploy_sealdrop-data:/data -v $PWD:/backup alpine tar czf /backup/sealdrop-$(date +%F).tgz -C /data .
+~/sealdrop/deploy/backup.sh
+crontab -e
+# add this line (runs at 02:30 server time):
+30 2 * * * ~/sealdrop/deploy/backup.sh >> ~/sealdrop/deploy/backups/backup.log 2>&1
 ```
+The backups are still on the same server. Copy them somewhere else as well, for example to your
+cloud's object storage (`aws s3 sync`, `az storage blob upload-batch`, `gsutil rsync`) or take
+scheduled disk snapshots in your cloud console.
+
+Save `master.key` once, right after install, into your password manager:
+```bash
+docker compose exec sealdrop cat /data/master.key
+```
+
+### Docker: restore from a backup
+Test this once during setup so you know it works.
+```bash
+cd ~/sealdrop/deploy
+docker compose down
+docker volume rm deploy_sealdrop-data
+docker volume create deploy_sealdrop-data
+docker run --rm -v deploy_sealdrop-data:/data -v $PWD/backups:/backup alpine \
+  sh -c "tar xzf /backup/sealdrop-2026-12-03.tgz -C /data && chown -R 10001:10001 /data"
+docker compose up -d
+```
+Sign in and download one old file to confirm the restore. If your folder is not called `deploy`,
+the volume name starts with that folder name instead (see `docker volume ls`).
+
 For stronger setups, store the master key only in a secret manager and pass it in as
 `SEALDROP_MASTER_KEY` (generate one with `flask --app sealdrop new-master-key`).
 
 ---
 
 ## G. Upgrading
+Take a backup first, then pull and rebuild:
 ```bash
+~/sealdrop/deploy/backup.sh
 cd ~/sealdrop && git pull && cd deploy && docker compose up -d --build
+docker image prune -f      # removes the old image layers
 ```
+Keep the server itself patched too: `sudo apt update && sudo apt upgrade -y`, and reboot when it
+asks for one (`docker compose` restarts SealDrop on its own after a reboot).
 Without Docker: `sudo /opt/sealdrop/venv/bin/pip install --upgrade /opt/sealdrop/src` after
 `git pull`, then `sudo systemctl restart sealdrop`.
 
@@ -228,6 +275,7 @@ Without Docker: `sudo /opt/sealdrop/venv/bin/pip install --upgrade /opt/sealdrop
 - [ ] Mail sending works (Admin → Outgoing email shows "sent").
 - [ ] Daily purge is scheduled.
 - [ ] `master.key` is backed up separately from the data.
+- [ ] Daily backup runs, backups are copied off the server, and one restore was tested.
 - [ ] Server gets security updates (`sudo apt install unattended-upgrades`).
 
 ---
